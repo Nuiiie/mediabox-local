@@ -59,6 +59,19 @@ export function parseMediaLink(value) {
   };
 }
 
+export async function fetchDirectMedia(value, { limit = 250 * 1024 * 1024 } = {}) {
+  const url = safeHttpUrl(value);
+  if (!url) throw new Error("URL media không hợp lệ.");
+  const response = await fetch(url.href);
+  if (!response.ok) throw new Error(`Máy chủ nguồn trả lỗi HTTP ${response.status}.`);
+  const length = Number(response.headers.get("content-length") || 0);
+  if (length > limit) throw new Error("Tệp nguồn vượt quá giới hạn 250 MB của trình duyệt.");
+  const blob = await response.blob();
+  if (!blob.size) throw new Error("Tệp nguồn không có dữ liệu.");
+  if (blob.size > limit) throw new Error("Tệp nguồn vượt quá giới hạn 250 MB của trình duyệt.");
+  return blob;
+}
+
 export async function fetchYouTubeMetadata(url, timeout = 6000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);

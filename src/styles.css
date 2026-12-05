@@ -216,6 +216,9 @@ main { width: 100%; max-width: 1510px; margin: auto; padding: 30px 38px 50px; fl
 .link-card-body small { display: block; color: var(--muted); font-size: 9px; margin-top: 5px; }
 .link-card-body p { color: #959cab; font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 8px 0 12px; }
 .link-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.link-job { display: flex; align-items: center; gap: 7px; color: var(--purple); background: #f5f2ff; border: 1px solid #e2dcf8; border-radius: 8px; padding: 9px 10px; font-size: 9px; line-height: 1.5; margin-bottom: 10px; }
+.link-job strong { margin-left: auto; font-size: 9px; }
+.link-actions button:disabled { opacity: .5; cursor: wait; }
 .link-actions button, .link-actions a { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #e1e4eb; background: white; color: #555f70; border-radius: 6px; padding: 5px 7px; font-size: 8px; font-weight: 700; }
 .link-actions button:hover, .link-actions a:hover { color: var(--purple); border-color: #cfc5f1; }
 .link-actions .delete { margin-left: auto; color: #b6bdc9; }

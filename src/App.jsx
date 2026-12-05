@@ -14,14 +14,14 @@ const NAV = [
   { id: "audio", label: "Âm thanh", icon: AudioLines, title: "Âm thanh & trích audio", subtitle: "Đổi MP3, WAV, M4A, OGG, FLAC hoặc tách tiếng từ video." },
   { id: "video", label: "Video", icon: Clapperboard, title: "Video converter", subtitle: "Chuyển MP4/WebM, giảm độ phân giải và nén video." },
   { id: "image", label: "Hình ảnh", icon: Images, title: "Image converter", subtitle: "Đổi WebP/JPG/PNG, nén và resize hàng loạt." },
-  { id: "links", label: "YouTube & Links", icon: Link2, title: "Media link hub", subtitle: "Trình phát chính thức, thư viện link và media trực tiếp." },
+  { id: "links", label: "YouTube & Links", icon: Link2, title: "Media link hub", subtitle: "Tải direct audio/video, tách MP3 hoặc phát YouTube chính thức." },
 ];
 
 const TOOL_CARDS = [
   { id: "audio", icon: AudioLines, title: "Âm thanh", text: "MP3, WAV, M4A, OGG, FLAC. Tách audio từ video mà không cần cài phần mềm.", tags: ["MP3", "WAV", "Trích audio"] },
   { id: "video", icon: Clapperboard, title: "Video", text: "MP4 H.264 hoặc WebM, chọn chất lượng, resize và cắt một đoạn.", tags: ["MP4", "WebM", "Nén video"] },
   { id: "image", icon: Images, title: "Hình ảnh", text: "WebP, JPG, PNG; chỉnh chất lượng, giới hạn chiều rộng và tải cả lô ZIP.", tags: ["WebP", "Resize", "Batch"] },
-  { id: "links", icon: Link2, title: "YouTube & Links", text: "Lưu link, nhúng player chính thức và preview media trực tiếp bạn có quyền dùng.", tags: ["Embed", "Thư viện", "Direct URL"] },
+  { id: "links", icon: Link2, title: "YouTube & Links", text: "Tải direct MP3/audio, tách MP3 từ video trực tiếp; lưu link và phát YouTube chính thức.", tags: ["Tải audio", "Tách MP3", "Embed"] },
 ];
 
 export default function App() {

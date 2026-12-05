@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { AlertCircle, Check, Copy, ExternalLink, Link2, LoaderCircle, Music2, Play, Plus, ShieldCheck, Trash2, Youtube } from "lucide-react";
-import { fetchYouTubeMetadata, parseMediaLink } from "../lib/mediaLinks";
-import { uid } from "../lib/utils";
+import { AlertCircle, AudioLines, Check, Copy, Download, ExternalLink, Link2, LoaderCircle, Music2, Play, Plus, ShieldCheck, Trash2, Youtube } from "lucide-react";
+import { fetchDirectMedia, fetchYouTubeMetadata, parseMediaLink } from "../lib/mediaLinks";
+import { convertMedia } from "../lib/ffmpegService";
+import { outputName } from "../lib/mediaFormats";
+import { downloadBlob, uid } from "../lib/utils";
 import { useStoredState } from "../hooks";
 
 export default function LinkHub({ onDone }) {
@@ -12,6 +14,7 @@ export default function LinkHub({ onDone }) {
   const [loading, setLoading] = useState(false);
   const [activeId, setActiveId] = useState("");
   const [copied, setCopied] = useState("");
+  const [job, setJob] = useState(null);
 
   const addLink = async (event) => {
     event.preventDefault();
@@ -53,18 +56,60 @@ export default function LinkHub({ onDone }) {
     if (activeId === id) setActiveId("");
   };
 
+  const directDownload = async (entry) => {
+    if (job) return;
+    setError("");
+    setJob({ id: entry.id, label: `Đang tải ${entry.mediaKind === "video" ? "video" : entry.mediaKind === "image" ? "ảnh" : "audio"}…`, progress: 0 });
+    try {
+      const blob = await fetchDirectMedia(entry.url);
+      const extension = entry.fileName.match(/\.([a-z0-9]{2,5})$/i)?.[1]?.toLowerCase() || (entry.mediaKind === "audio" ? "mp3" : "bin");
+      const name = outputName(entry.fileName || `media-${entry.id}`, extension);
+      downloadBlob(blob, name);
+      onDone?.({ kind: entry.mediaKind, source: entry.title, output: name, size: blob.size });
+    } catch (downloadError) {
+      setError(downloadError instanceof TypeError
+        ? "Không tải trực tiếp được: máy chủ nguồn có thể chặn CORS hoặc kết nối bị gián đoạn. Hãy dùng “Mở / tải từ nguồn” để tải thủ công."
+        : downloadError.message || "Không tải được tệp từ nguồn.");
+    } finally {
+      setJob(null);
+    }
+  };
+
+  const extractMp3 = async (entry) => {
+    if (job) return;
+    setError("");
+    setJob({ id: entry.id, label: "Đang tải video từ nguồn…", progress: 0 });
+    try {
+      const blob = await fetchDirectMedia(entry.url);
+      const file = new File([blob], entry.fileName || "video.mp4", { type: blob.type || "video/mp4" });
+      const converted = await convertMedia(file, { mode: "audio", format: "mp3", bitrate: "192k", sampleRate: "44100", channels: "2" }, {
+        onStatus: (status) => setJob({ id: entry.id, label: status === "loading" ? "Đang tải lõi FFmpeg…" : "Đang tách MP3 trên thiết bị…", progress: 0 }),
+        onProgress: (progress) => setJob((current) => current ? { ...current, progress } : current),
+      });
+      const name = outputName(file.name, "mp3");
+      downloadBlob(converted.blob, name);
+      onDone?.({ kind: "audio", source: entry.title, output: name, size: converted.blob.size });
+    } catch (extractError) {
+      setError(extractError instanceof TypeError
+        ? "Không lấy được video: máy chủ nguồn có thể chặn CORS hoặc kết nối bị gián đoạn. Hãy tải video từ nguồn rồi chọn tệp ở mục Âm thanh."
+        : extractError.message || "Không tách được MP3 từ video này.");
+    } finally {
+      setJob(null);
+    }
+  };
+
   return (
     <div className="link-hub">
       <section className="panel link-input-panel">
-        <div className="panel-heading"><div><span className="section-kicker">YouTube & media links</span><h2>Lưu link, phát chính thức, quản lý nguồn</h2></div><ShieldCheck size={24} /></div>
-        <div className="policy-note"><AlertCircle size={19} /><div><strong>Không rip hoặc tải nhạc từ YouTube</strong><p>Ứng dụng chỉ nhúng trình phát chính thức và lưu link. Không tách audio, không vượt giới hạn tải xuống hoặc quyền riêng tư. Hãy chỉ tải nội dung bạn sở hữu hoặc được cấp phép từ máy chủ gốc.</p></div></div>
+        <div className="panel-heading"><div><span className="section-kicker">YouTube & media links</span><h2>Tải direct media, tách MP3 hoặc phát chính thức</h2></div><ShieldCheck size={24} /></div>
+        <div className="policy-note"><AlertCircle size={19} /><div><strong>Direct media tải được; YouTube không rip</strong><p>Link MP3/audio có nút tải trực tiếp. Link MP4/video trực tiếp có thể tách MP3 nếu máy chủ nguồn cho phép CORS. YouTube chỉ lưu link và nhúng trình phát chính thức; không tách audio, không vượt giới hạn tải xuống hoặc quyền riêng tư.</p></div></div>
         <form onSubmit={addLink} className="link-form">
           <label className="url-field"><Link2 size={18} /><input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="Dán link YouTube hoặc URL media trực tiếp…" required /></label>
           <input className="title-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Tên gợi nhớ (không bắt buộc)" />
           <button className="button primary" disabled={loading}>{loading ? <LoaderCircle className="spin" size={17} /> : <Plus size={17} />} {loading ? "Đang thêm…" : "Thêm link"}</button>
         </form>
         {error && <div className="alert error"><AlertCircle size={17} />{error}</div>}
-        <div className="link-examples"><span>Hỗ trợ: youtube.com, youtu.be, Shorts</span><span>Direct: MP3, MP4, WebM, ảnh…</span><span>Link thường: lưu và mở nguồn</span></div>
+        <div className="link-examples"><span>Hỗ trợ: youtube.com, youtu.be, Shorts</span><span>Tải/tách: direct MP3, MP4, WebM…</span><span>Link thường: lưu và mở nguồn</span></div>
       </section>
 
       <section className="link-library">
@@ -86,7 +131,11 @@ export default function LinkHub({ onDone }) {
                 <strong title={entry.title}>{entry.title}</strong>
                 {entry.author && <small>Kênh: {entry.author}</small>}
                 <p>{entry.url}</p>
+                {job?.id === entry.id && <div className="link-job"><LoaderCircle className="spin" size={15} /><span>{job.label}</span>{job.progress > 0 && <strong>{Math.round(job.progress * 100)}%</strong>}</div>}
                 <div className="link-actions">
+                  {entry.type === "direct" && entry.mediaKind === "audio" && <button onClick={() => directDownload(entry)} disabled={Boolean(job)}><Download size={14} /> Tải audio</button>}
+                  {entry.type === "direct" && entry.mediaKind === "video" && <button onClick={() => extractMp3(entry)} disabled={Boolean(job)}><AudioLines size={14} /> Tách MP3</button>}
+                  {entry.type === "direct" && entry.mediaKind === "image" && <button onClick={() => directDownload(entry)} disabled={Boolean(job)}><Download size={14} /> Tải ảnh</button>}
                   {entry.type === "youtube" && <button onClick={() => setActiveId(activeId === entry.id ? "" : entry.id)}><Play size={14} /> {activeId === entry.id ? "Ẩn player" : "Phát"}</button>}
                   <a href={entry.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> {entry.type === "direct" ? "Mở / tải từ nguồn" : "Mở nguồn"}</a>
                   <button onClick={() => copy(entry.url)}>{copied === entry.id ? <Check size={14} /> : <Copy size={14} />} {copied === entry.id ? "Đã chép" : "Chép"}</button>

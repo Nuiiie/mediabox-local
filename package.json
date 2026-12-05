@@ -12,7 +12,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:e2e": "node tests/browser-smoke.mjs",
-    "test:formats": "node tests/formats-smoke.mjs"
+    "test:formats": "node tests/formats-smoke.mjs",
+    "test:links": "node tests/direct-links-smoke.mjs"
   },
   "dependencies": {
     "@ffmpeg/ffmpeg": "0.12.15",

@@ -18,7 +18,7 @@ Một trang web nhiều công cụ để chuyển đổi **âm thanh, video, hì
 | Video | MP4 H.264 hoặc WebM VP8; CRF, giới hạn chiều rộng 1280/854/640 px; resize giữ tỷ lệ; cắt đoạn |
 | Hình ảnh | JPG, PNG, WebP, GIF, SVG, BMP, AVIF đầu vào; xuất WebP/JPG/PNG; quality, resize không upscale, tối đa 20 ảnh/lô |
 | Batch | Tải từng ảnh hoặc đóng toàn bộ kết quả thành ZIP bằng `fflate`; tên trùng được đánh số |
-| Link hub | Nhận diện YouTube watch/youtu.be/Shorts/live/music, lưu local, thumbnail, official embed; preview direct audio/video/image URL |
+| Link hub | Tải direct audio/image; tách MP3 từ video URL trực tiếp nếu CORS cho phép; YouTube watch/youtu.be/Shorts/live/music, lưu local, thumbnail, official embed |
 | Riêng tư | Không tài khoản, watermark hay lưu tệp media trên server; lịch sử chỉ gồm tên, loại, kích thước |
 
 ## Chạy local
@@ -39,6 +39,7 @@ npm test                 # unit test parser, định dạng và resize
 npm run build            # production build
 npm run test:e2e         # cần dev server ở cổng 4174
 npm run test:formats     # cần production/dev server ở cổng 4175
+npm run test:links       # tải direct MP3 và tách MP3 từ direct MP4
 ```
 
 Có thể đổi địa chỉ bằng biến môi trường:
@@ -64,6 +65,7 @@ Các test trình duyệt dùng tệp tổng hợp rất ngắn trong `samples/`,
 - Browser smoke test pass trên dev, production, URL public GitHub Pages và đường dẫn con `/mediabox-local/`.
 - Chuyển đổi thật đã kiểm tra: MP3→WAV, video→MP3, MP4→MP4, MP3→M4A/OGG/FLAC, MP4→WebM VP8 kèm resize, PNG→WebP/JPG/PNG.
 - Batch ảnh tải ZIP; YouTube thêm link, lấy metadata và mở `youtube-nocookie.com` embed; protocol lạ bị chặn.
+- Direct MP3 tải về thành công; direct MP4 tải về bằng CORS rồi tách và tải MP3 thật từ URL GitHub.
 - Mobile viewport 390×844 đã chụp kiểm tra.
 
 ## Kiến trúc
