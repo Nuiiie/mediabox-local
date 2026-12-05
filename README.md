@@ -61,7 +61,7 @@ Các test trình duyệt dùng tệp tổng hợp rất ngắn trong `samples/`,
 - **8/8 unit test pass**.
 - Production build thành công.
 - **`npm audit --omit=dev`: 0 lỗ hổng**.
-- Browser smoke test pass trên dev, production và đường dẫn con mô phỏng GitHub Pages.
+- Browser smoke test pass trên dev, production, URL public GitHub Pages và đường dẫn con `/mediabox-local/`.
 - Chuyển đổi thật đã kiểm tra: MP3→WAV, video→MP3, MP4→MP4, MP3→M4A/OGG/FLAC, MP4→WebM VP8 kèm resize, PNG→WebP/JPG/PNG.
 - Batch ảnh tải ZIP; YouTube thêm link, lấy metadata và mở `youtube-nocookie.com` embed; protocol lạ bị chặn.
 - Mobile viewport 390×844 đã chụp kiểm tra.
