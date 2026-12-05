@@ -6,6 +6,9 @@ Một trang web nhiều công cụ để chuyển đổi **âm thanh, video, hì
 
 ![MediaBox Local](docs/screenshots/01-home.png)
 
+**Web demo:** https://nuiiie.github.io/mediabox-local/  
+**Repository:** https://github.com/Nuiiie/mediabox-local
+
 ## Tính năng
 
 | Mục | Khả năng |
