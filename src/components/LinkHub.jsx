@@ -134,6 +134,7 @@ export default function LinkHub({ onDone }) {
                 {job?.id === entry.id && <div className="link-job"><LoaderCircle className="spin" size={15} /><span>{job.label}</span>{job.progress > 0 && <strong>{Math.round(job.progress * 100)}%</strong>}</div>}
                 <div className="link-actions">
                   {entry.type === "direct" && entry.mediaKind === "audio" && <button onClick={() => directDownload(entry)} disabled={Boolean(job)}><Download size={14} /> Tải audio</button>}
+                  {entry.type === "direct" && entry.mediaKind === "video" && <button onClick={() => directDownload(entry)} disabled={Boolean(job)}><Download size={14} /> Tải video</button>}
                   {entry.type === "direct" && entry.mediaKind === "video" && <button onClick={() => extractMp3(entry)} disabled={Boolean(job)}><AudioLines size={14} /> Tách MP3</button>}
                   {entry.type === "direct" && entry.mediaKind === "image" && <button onClick={() => directDownload(entry)} disabled={Boolean(job)}><Download size={14} /> Tải ảnh</button>}
                   {entry.type === "youtube" && <button onClick={() => setActiveId(activeId === entry.id ? "" : entry.id)}><Play size={14} /> {activeId === entry.id ? "Ẩn player" : "Phát"}</button>}

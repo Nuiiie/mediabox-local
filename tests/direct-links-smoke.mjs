@@ -30,6 +30,12 @@ console.log("Direct audio downloaded:", audio.suggestedFilename());
 
 await addLink(videoUrl, "Direct video test");
 card = page.locator(".link-card").filter({ hasText: "Direct video test" });
+const videoFileDownload = page.waitForEvent("download", { timeout: 60000 });
+await card.getByRole("button", { name: /Tải video/ }).click();
+const videoFile = await videoFileDownload;
+await videoFile.saveAs("test-results/direct-sample-video.mp4");
+console.log("Direct video downloaded:", videoFile.suggestedFilename());
+
 const videoDownload = page.waitForEvent("download", { timeout: 240000 });
 await card.getByRole("button", { name: /Tách MP3/ }).click();
 const video = await videoDownload;
